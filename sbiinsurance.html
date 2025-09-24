@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Agent-Customer Manager (Private)</title>
+<style>
+body, input, select, textarea, button { font-family: "Times New Roman", Times, serif; }
+:root{--accent:#0f62fe;--muted:#666;}
+body{ margin:0; padding:0; background:#f6f8fa; color:#111; }
+header{background:#fff; border-bottom:1px solid #e6e9ee; padding:14px 20px; display:flex; align-items:center; justify-content:space-between;}
+h1{font-size:20px; margin:0;}
+main{max-width:1000px; margin:20px auto; padding:0 18px 60px;}
+.card{background:#fff; padding:14px; border-radius:8px; box-shadow:0 1px 2px rgba(10,10,10,0.04); margin-bottom:14px;}
+label{display:block; font-size:14px; margin:8px 0 4px;}
+input[type="text"],input[type="email"],input[type="date"],select,textarea,input[type="number"],input[type="datetime-local"],input[type="password"]{
+  width:100%; padding:8px; border:1px solid #d6dbe6; border-radius:6px; box-sizing:border-box;
+}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px;}
+button{background:var(--accent); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;}
+button.secondary{background:#334155;}
+.small{font-size:13px; color:var(--muted);}
+table{width:100%; border-collapse:collapse;}
+th,td{padding:8px; border-bottom:1px solid #eef2f7; text-align:left; vertical-align:top;}
+.actions button{margin-right:6px;}
+.file-link{display:inline-block; margin-right:8px; font-size:13px;}
+.right{display:flex; gap:8px; align-items:center;}
+.tag{display:inline-block; padding:4px 8px; border-radius:6px; background:#eef2ff; color:#0047b3; font-size:13px;}
+.muted{color:#666; font-size:13px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent-Customer Manager</h1>
+  <div class="right">
+    <div id="user-welcome" class="small">Not logged in</div>
+    <button id="logoutBtn" style="display:none" class="secondary">Logout</button>
+  </div>
+</header>
+
+<main>
+<div class="card">
+  <strong>Note:</strong> Local demo. Data saved in browser localStorage. Agent and Customer data are private.
+</div>
+
+<!-- AUTH -->
+<div id="authCard" class="card">
+  <h2>Login / Register</h2>
+  <div class="grid">
+    <div>
+      <label>User Type</label>
+      <select id="userType">
+        <option value="agent">Agent</option>
+        <option value="customer">Customer</option>
+      </select>
+    </div>
+    <div>
+      <label>Email (Agent) / Mobile (Customer)</label>
+      <input id="authId" placeholder="agent@example.com OR mobile" />
+    </div>
+    <div>
+      <label>Password (Agents only)</label>
+      <input id="authPass" type="password" placeholder="password (agents)" />
+    </div>
+    <div id="custExtra" style="display:none">
+      <label>Customer Name</label>
+      <input id="custRegName" placeholder="Full name" />
+      <label style="margin-top:6px">Aadhar Number</label>
+      <input id="custRegAadhar" placeholder="Aadhar" />
+    </div>
+  </div>
+
+  <div style="margin-top:10px;">
+    <button id="loginBtn">Login</button>
+    <button id="registerBtn" class="secondary">Register</button>
+    <button id="demoAgentBtn" class="secondary">Demo Owner Login</button>
+  </div>
+  <p class="small" style="margin-top:8px;">
+    Owner Agent (pre-seeded): <strong>sasikiranuppalapati4@gmail.com / sasi@1612</strong>
+  </p>
+</div>
+
+<!-- AGENT AREA -->
+<div id="agentArea" style="display:none">
+  <div class="card">
+    <h2>Agent Dashboard <span id="agentTag" class="tag"></span></h2>
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <button id="exportBtn">Export My Data</button>
+      <input id="importFile" type="file" accept=".json" />
+      <button id="clearAll" class="secondary">Clear My Data</button>
+    </div>
+    <table id="customersTable">
+      <thead><tr><th>Name</th><th>Mobile/Email</th><th>Expiry</th><th>Files</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CUSTOMER AREA -->
+<div id="customerArea" style="display:none">
+  <div class="card">
+    <h2>My Profile & Documents</h2>
+    <form id="custProfileForm">
+      <div class="grid">
+        <div><label>Name</label><input id="c_name" required /></div>
+        <div><label>Mobile Number</label><input id="c_mobile" required /></div>
+        <div><label>Aadhar Number</label><input id="c_aadhar" required /></div>
+        <div><label>Email</label><input id="c_email" type="email" /></div>
+        <div><label>Vehicle Variant</label><input id="c_vehicle_variant" /></div>
+        <div><label>Vehicle Model</label><input id="c_vehicle_model" /></div>
+        <div><label>Policy Start</label><input id="c_policy_start" type="date" /></div>
+        <div><label>Policy End</label><input id="c_policy_end" type="date" /></div>
+        <div><label>Nominee Name</label><input id="c_nominee_name" /></div>
+        <div><label>Nominee Relation</label>
+          <select id="c_nominee_relation"><option value="">Select</option><option>Mother</option><option>Father</option><option>Husband/Spouse</option><option>Brother</option><option>Other</option></select>
+        </div>
+      </div>
+      <h3 style="margin-top:10px;">Upload Documents</h3>
+      <div class="grid">
+        <div><label>RC Copy</label><input id="c_file_rc" type="file" accept=".pdf,image/*" /></div>
+        <div><label>Aadhar</label><input id="c_file_aadhar" type="file" accept=".pdf,image/*" /></div>
+        <div><label>PAN</label><input id="c_file_pan" type="file" accept=".pdf,image/*" /></div>
+        <div><label>Old Policy</label><input id="c_file_oldpolicy" type="file" accept=".pdf,image/*" /></div>
+      </div>
+      <div style="margin-top:12px;">
+        <button id="saveCustomerBtn">Save / Upload</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const LS_PREFIX = "agent_local_private_";
+function notify(msg){ alert(msg); }
+function uid(prefix="id"){ return prefix + "_" + Date.now() + "_" + Math.floor(Math.random()*9999); }
+
+// Owner agent pre-seed
+(function seedOwner(){
+  const users = JSON.parse(localStorage.getItem(LS_PREFIX + "users")||"{}");
+  const ownerEmail = "sasikiranuppalapati4@gmail.com";
+  if(!users[ownerEmail]){
+    users[ownerEmail]={email:ownerEmail,pass:"sasi@1612",role:"agent",name:"Owner Agent"};
+    localStorage.setItem(LS_PREFIX+"users",JSON.stringify(users));
+  }
+})();
+
+function getUsers(){ return JSON.parse(localStorage.getItem(LS_PREFIX+"users")||"{}"); }
+function setUsers(u){ localStorage.setItem(LS_PREFIX+"users",JSON.stringify(u)); }
+
+function setSession(s){ localStorage.setItem(LS_PREFIX+"session",JSON.stringify(s)); }
+function getSession(){ return JSON.parse(localStorage.getItem(LS_PREFIX+"session")||"null"); }
+
+function agentCustomersKey(agent){ return LS_PREFIX+"customers_"+agent; }
+function getAgentCustomers(agent){ return JSON.parse(localStorage.getItem(agentCustomersKey(agent))||"{}"); }
+function setAgentCustomers(agent,obj){ localStorage.setItem(agentCustomersKey(agent),JSON.stringify(obj)); }
+
+function custMapKey(mobile){ return LS_PREFIX+"custmap_"+mobile; }
+function getCustMap(mobile){ return JSON.parse(localStorage.getItem(custMapKey(mobile))||"null"); }
+function setCustMap(mobile,map){ localStorage.setItem(custMapKey(mobile),JSON.stringify(map)); }
+
+function readFileAsBase64(file){ return new Promise((res,rej)=>{ if(!file) return res(null); const r=new FileReader(); r.onload=()=>res({name:file.name,type:file.type,data:r.result}); r.onerror=()=>rej(r.error); r.readAsDataURL(file); }); }
+
+// --- UI ---
+const userType=document.getElementById("userType");
+const authId=document.getElementById("authId");
+const authPass=document.getElementById("authPass");
+const custExtra=document.getElementById("custExtra");
+const custRegName=document.getElementById("custRegName");
+const custRegAadhar=document.getElementById("custRegAadhar");
+const loginBtn=document.getElementById("loginBtn");
+const registerBtn=document.getElementById("registerBtn");
+const demoAgentBtn=document.getElementById("demoAgentBtn");
+const logoutBtn=document.getElementById("logoutBtn");
+const userWelcome=document.getElementById("user-welcome");
+const authCard=document.getElementById("authCard");
+const agentArea=document.getElementById("agentArea");
+const customerArea=document.getElementById("customerArea");
+const customersTableBody=document.querySelector("#customersTable tbody");
+const saveCustomerBtn=document.getElementById("saveCustomerBtn");
+const custProfileForm=document.getElementById("custProfileForm");
+const importFile=document.getElementById("importFile");
+const exportBtn=document.getElementById("exportBtn");
+const clearAllBtn=document.getElementById("clearAll");
+const agentTag=document.getElementById("agentTag");
+
+// --- Show/Hide extra for customer registration ---
+userType.addEventListener("change",()=>{ custExtra.style.display=userType.value==="customer"?"block":"none"; });
+
+// --- REGISTER ---
+registerBtn.addEventListener("click",()=>{
+  const type=userType.value;
+  const id=authId.value.trim();
+  const users=getUsers();
+  if(type==="agent"){
+    const pass=authPass.value.trim();
+    if(!id||!pass) return notify("Agent email & password required");
+    if(users[id]) return notify("Agent exists");
+    users[id]={email:id,pass,role:"agent",name:id.split("@")[0]};
+    setUsers(users); notify("Agent registered");
+  }else{
+    const name=custRegName.value.trim(), aadhar=custRegAadhar.value.trim();
+    if(!id||!name||!aadhar) return notify("Mobile, name & aadhar required");
+    if(users["cust_"+id]) return notify("Customer exists");
+    users["cust_"+id]={emailOrMobile:id,name,aadhar,role:"customer"};
+    setUsers(users); notify("Customer registered");
+  }
+});
+
+// --- LOGIN ---
+loginBtn.addEventListener("click",()=>{
+  const type=userType.value;
+  const id=authId.value.trim();
+  const users=getUsers();
+  if(type==="agent"){
+    const pass=authPass.value.trim();
+    if(!id||!pass) return notify("Enter agent email & password");
+    const u=users[id];
+    if(u && u.role==="agent" && u.pass===pass){ setSession({role:"agent",email:id}); showAgentUI(u); }
+    else notify("Invalid agent credentials");
+  }else{
+    if(!id) return notify("Enter mobile");
+    const u=users["cust_"+id];
+    if(u && u.role==="customer"){ setSession({role:"customer",emailOrMobile:id}); showCustomerUI(u); }
+    else notify("Customer not found");
+  }
+});
+
+// --- DEMO AGENT LOGIN ---
+demoAgentBtn.addEventListener("click",()=>{
+  const owner="sasikiranuppalapati4@gmail.com";
+  setSession({role:"agent",email:owner});
+  showAgentUI(getUsers()[owner]);
+});
+
+// --- LOGOUT ---
+logoutBtn.addEventListener("click",()=>{
+  localStorage.removeItem(LS_PREFIX+"session");
+  userWelcome.textContent="Not logged in";
+  logoutBtn.style.display="none";
+  authCard.style.display="block";
+  agentArea.style.display="none";
+  customerArea.style.display="none";
+});
+
+// --- AGENT UI ---
+function showAgentUI(agent){
+  authCard.style.display="none";
+  agentArea.style.display="block";
+  customerArea.style.display="none";
+  logoutBtn.style.display="inline-block";
+  userWelcome.textContent="Logged in as Agent "+agent.email;
+  agentTag.textContent=agent.email==="sasikiranuppalapati4@gmail.com"?"Owner":"Agent";
+  refreshAgentTable(agent.email);
+}
+
+// --- CUSTOMER UI ---
+function showCustomerUI(cust){
+  authCard.style.display="none";
+  agentArea.style.display="none";
+  customerArea.style.display="block";
+  logoutBtn.style.display="inline-block";
+  userWelcome.textContent="Logged in as Customer "+cust.emailOrMobile;
+  loadCustomerForm(cust.emailOrMobile);
+}
+
+// --- REFRESH AGENT TABLE ---
+function refreshAgentTable(agentEmail){
+  const all=getAgentCustomers(agentEmail);
+  customersTableBody.innerHTML="";
+  Object.keys(all).forEach(id=>{
+    const c=all[id];
+    const tr=document.createElement("tr");
+    const filesHtml=Object.keys(c.files||{}).map(fn=>`<span class="file-link">${fn}</span>`).join(" ");
+    tr.innerHTML=`<td>${c.name}</td><td>${c.mobile||c.email||""}</td><td>${c.policy_end||""}</td><td>${filesHtml}</td><td class="actions"></td>`;
+    const actions=tr.querySelector(".actions");
+    const del=document.createElement("button"); del.textContent="Delete"; del.className="secondary";
+    del.addEventListener("click",()=>{ delete all[id]; setAgentCustomers(agentEmail,all); refreshAgentTable(agentEmail); });
+    actions.appendChild(del);
+    customersTableBody.appendChild(tr);
+  });
+}
+
+// --- LOAD CUSTOMER FORM ---
+function loadCustomerForm(mobile){
+  const map=getCustMap(mobile); if(!map) return;
+  const all=getAgentCustomers(map.agent);
+  const c=all[map.custId]; if(!c) return;
+  document.getElementById("c_name").value=c.name||"";
+  document.getElementById("c_mobile").value=c.mobile||"";
+  document.getElementById("c_aadhar").value=c.aadhar||"";
+  document.getElementById("c_email").value=c.email||"";
+  document.getElementById("c_vehicle_variant").value=c.vehicle_variant||"";
+  document.getElementById("c_vehicle_model").value=c.vehicle_model||"";
+  document.getElementById("c_policy_start").value=c.policy_start||"";
+  document.getElementById("c_policy_end").value=c.policy_end||"";
+  document.getElementById("c_nominee_name").value=c.nominee_name||"";
+  document.getElementById("c_nominee_relation").value=c.nominee_relation||"";
+}
+
+// --- SAVE CUSTOMER (under owner agent) ---
+saveCustomerBtn.addEventListener("click",async(e)=>{
+  e.preventDefault();
+  const s=getSession(); if(!s || s.role!=="customer") return notify("Customer login required");
+  const data={
+    id:uid("cust"),
+    name:document.getElementById("c_name").value.trim(),
+    mobile:document.getElementById("c_mobile").value.trim(),
+    aadhar:document.getElementById("c_aadhar").value.trim(),
+    email:document.getElementById("c_email").value.trim(),
+    vehicle_variant:document.getElementById("c_vehicle_variant").value.trim(),
+    vehicle_model:document.getElementById("c_vehicle_model").value.trim(),
+    policy_start:document.getElementById("c_policy_start").value,
+    policy_end:document.getElementById("c_policy_end").value,
+    nominee_name:document.getElementById("c_nominee_name").value.trim(),
+    nominee_relation:document.getElementById("c_nominee_relation").value,
+    createdAt:new Date().toISOString(),
+    ownerAgent:"sasikiranuppalapati4@gmail.com"
+  };
+  if(!data.name||!data.mobile||!data.aadhar) return notify("Name, mobile & aadhar required");
+
+  // Read files
+  const rc=document.getElementById("c_file_rc").files[0];
+  const aadhar=document.getElementById("c_file_aadhar").files[0];
+  const pan=document.getElementById("c_file_pan").files[0];
+  const oldPol=document.getElementById("c_file_oldpolicy").files[0];
+  const filesArr=await Promise.all([readFileAsBase64(rc),readFileAsBase64(aadhar),readFileAsBase64(pan),readFileAsBase64(oldPol)]);
+  data.files={}; filesArr.forEach(r=>{ if(r) data.files[r.name]={name:r.name,type:r.type,data:r.data}; });
+
+  const owner=data.ownerAgent;
+  const all=getAgentCustomers(owner);
+  all[data.id]=data; setAgentCustomers(owner,all);
+  setCustMap(data.mobile,{agent:owner,custId:data.id});
+  notify("Saved under owner agent");
+  custProfileForm.reset();
+});
+
+// --- INIT SESSION ---
+(function initFromSession(){
+  const s=getSession();
+  if(!s) return;
+  const users=getUsers();
+  if(s.role==="agent"){ showAgentUI(users[s.email]); }
+  else if(s.role==="customer"){ showCustomerUI(users["cust_"+s.emailOrMobile]||{emailOrMobile:s.emailOrMobile}); }
+})();
+</script>
+</body>
+</html>
